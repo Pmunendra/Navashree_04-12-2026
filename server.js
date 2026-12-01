@@ -32,7 +32,12 @@ app.use(cors({
 }));
 
 // ---- Static admin panel (plain HTML/CSS/JS — no template engine needed) ----
+// app.use('/admin', express.static(path.join(__dirname, 'public/admin')));
 app.use('/admin', express.static(path.join(__dirname, 'public/admin')));
+
+app.get('/admin', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public/admin/index.html'));
+});
 // Serve hospital website
 app.use(express.static(path.join(__dirname, 'frontend')));
 
@@ -90,9 +95,13 @@ const PORT = process.env.PORT || 5000;
       console.log('✅ Default admin created.');
     }
 
-    app.listen(PORT, () => {
-      // existing code
-    });
+    // app.listen(PORT, () => {
+    //   // existing code
+    // });
+    app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Navashree Backend running on port ${PORT}`);
+    console.log(`Admin Panel: http://localhost:${PORT}/admin`);
+});
 
   } catch (err) {
     console.error(err);
