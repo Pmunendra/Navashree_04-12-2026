@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navashree Hospitals — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-dark:#081F42; --navy:#0B2C5C; --blue:#1B4B91;
+    --orange:#EB5B2C; --gray-bg:#F3F5F8; --border:#E5E9F0;
+    --text-dark:#1F2937; --text-gray:#667085; --green:#2E8B57; --red:#D6491F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--gray-bg);color:var(--text-dark);}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* LOGIN */
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--navy-dark),var(--navy));}
+  .login-card{background:#fff;border-radius:16px;padding:36px;width:360px;max-width:90vw;box-shadow:0 25px 60px rgba(0,0,0,.35);}
+  .login-logo{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+  .login-logo .badge{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--navy));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;}
+  .login-logo span{font-weight:800;color:var(--navy);font-size:16px;}
+  .login-card h2{font-size:19px;margin-bottom:4px;}
+  .login-card p{color:var(--text-gray);font-size:13px;margin-bottom:20px;}
+  .field{margin-bottom:14px;}
+  .field label{font-size:12px;font-weight:700;color:var(--text-gray);display:block;margin-bottom:6px;}
+  .field input, .field select, .field textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;}
+  .field input:focus{border-color:var(--blue);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border:none;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer;}
+  .btn-navy{background:var(--blue);color:#fff;width:100%;}
+  .btn-navy:hover{background:var(--navy);}
+  .error-msg{background:#FDECEA;color:var(--red);font-size:13px;padding:10px 12px;border-radius:8px;margin-bottom:14px;display:none;}
+
+  /* DASHBOARD SHELL */
+  #dashboard{display:none;min-height:100vh;}
+  .topbar{background:var(--navy-dark);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;}
+  .topbar .brand{display:flex;align-items:center;gap:10px;font-weight:800;}
+  .topbar .badge{width:32px;height:32px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .topbar .who{font-size:13px;opacity:.8;display:flex;align-items:center;gap:14px;}
+  .logout-btn{background:rgba(255,255,255,.12);color:#fff;padding:8px 14px;border-radius:7px;font-size:12.5px;font-weight:700;}
+  .logout-btn:hover{background:rgba(255,255,255,.22);}
+
+  .tabs{display:flex;gap:6px;padding:16px 24px 0;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--border);}
+  .tab{padding:11px 16px;font-size:13.5px;font-weight:700;color:var(--text-gray);border-bottom:3px solid transparent;cursor:pointer;}
+  .tab.active{color:var(--blue);border-color:var(--blue);}
+  .tab .count{background:var(--gray-bg);color:var(--text-dark);font-size:11px;padding:1px 7px;border-radius:20px;margin-left:6px;}
+
+  .content{padding:24px;max-width:1300px;margin:0 auto;}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+  .toolbar h2{font-size:19px;color:var(--navy);}
+  .toolbar .refresh{background:#fff;border:1.5px solid var(--border);padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--text-dark);}
+  .toolbar .refresh:hover{border-color:var(--blue);color:var(--blue);}
+
+  .table-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px;}
+  th{text-align:left;padding:12px 14px;background:var(--gray-bg);color:var(--text-gray);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;}
+  td{padding:12px 14px;border-top:1px solid var(--border);vertical-align:top;max-width:220px;}
+  tr:hover td{background:#FAFBFD;}
+  .empty-state{padding:60px 20px;text-align:center;color:var(--text-gray);}
+
+  select.status-select{padding:6px 8px;border-radius:6px;border:1.5px solid var(--border);font-size:12px;font-weight:700;}
+  .badge-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .pill-pending, .pill-new{background:#FFF3E0;color:#B96A00;}
+  .pill-confirmed, .pill-reviewing, .pill-in_progress, .pill-shortlisted, .pill-plan_sent{background:#E8F0FE;color:var(--blue);}
+  .pill-completed, .pill-resolved, .pill-closed{background:#E5F5EA;color:var(--green);}
+  .pill-cancelled, .pill-rejected{background:#FDECEA;color:var(--red);}
+
+  .loading{padding:40px;text-align:center;color:var(--text-gray);}
+</style>
+</head>
+<body>
+
+<!-- ============= LOGIN SCREEN ============= -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo"><span class="badge">NH</span><span>NAVASHREE HOSPITALS</span></div>
+    <h2>Admin Panel Login</h2>
+    <p>Sign in to view appointments, bookings and enquiries.</p>
+    <div class="error-msg" id="loginError"></div>
+    <form id="loginForm">
+      <div class="field"><label>Username</label><input type="text" id="loginUsername" required autocomplete="username"></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPassword" required autocomplete="current-password"></div>
+      <button type="submit" class="btn btn-navy">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============= DASHBOARD ============= -->
+<div id="dashboard">
+  <div class="topbar">
+    <div class="brand"><span class="badge">NH</span> Navashree Hospitals — Admin</div>
+    <div class="who">
+      <span id="whoami"></span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="content">
+    <div class="toolbar">
+      <h2 id="tabTitle"></h2>
+      <button class="refresh" onclick="loadCurrentTab()">⟳ Refresh</button>
+    </div>
+    <div class="table-wrap" id="tableWrap">
+      <div class="loading">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — point this to your backend if hosted elsewhere
+   ========================================================= */
+const API_BASE = window.location.origin + '/api';
+
+const TABS = [
+  { key:'appointments',   label:'Appointments',        endpoint:'/appointments',   statuses:['pending','confirmed','completed','cancelled'],
+    columns:[['name','Name'],['phone','Phone'],['email','Email'],['department','Department'],['doctor','Doctor'],['preferred_date','Date'],['message','Notes']] },
+  { key:'packages',       label:'Health Packages',     endpoint:'/packages',       statuses:['pending','confirmed','completed','cancelled'],
+    columns:[['package_name','Package'],['name','Name'],['phone','Phone'],['email','Email'],['preferred_date','Date'],['time_slot','Slot'],['collection_mode','Collection'],['address','Address']] },
+  { key:'contact',        label:'Contact Messages',    endpoint:'/contact',        statuses:['new','in_progress','resolved'],
+    columns:[['name','Name'],['email','Email'],['phone','Phone'],['message','Message']] },
+  { key:'consultations',  label:'International Consults', endpoint:'/consultations', statuses:['new','reviewing','plan_sent','closed'],
+    columns:[['name','Name'],['country','Country'],['phone','Phone'],['email','Email'],['treatment','Treatment'],['message','Notes']] },
+  { key:'careers',        label:'Careers / Research / Events', endpoint:'/careers', statuses:['new','shortlisted','rejected','closed'],
+    columns:[['subject','Subject'],['category','Category'],['name','Name'],['phone','Phone'],['email','Email'],['message','Message']] }
+];
+
+let currentTab = TABS[0].key;
+let token = localStorage.getItem('nh_admin_token');
+
+/* ---------- LOGIN ---------- */
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errBox = document.getElementById('loginError');
+  errBox.style.display = 'none';
+
+  try {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Login failed');
+
+    token = data.token;
+    localStorage.setItem('nh_admin_token', token);
+    localStorage.setItem('nh_admin_name', data.admin.name);
+    showDashboard();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.style.display = 'block';
+  }
+});
+
+function logout(){
+  localStorage.removeItem('nh_admin_token');
+  localStorage.removeItem('nh_admin_name');
+  token = null;
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+/* ---------- DASHBOARD SHELL ---------- */
+function showDashboard(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('whoami').textContent = localStorage.getItem('nh_admin_name') || 'Admin';
+  renderTabs();
+  loadCurrentTab();
+}
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TABS.map(t => `
+    <div class="tab ${t.key===currentTab?'active':''}" onclick="switchTab('${t.key}')">${t.label} <span class="count" id="count-${t.key}"></span></div>
+  `).join('');
+}
+
+function switchTab(key){
+  currentTab = key;
+  renderTabs();
+  loadCurrentTab();
+}
+
+/* ---------- DATA LOADING ---------- */
+async function apiGet(path){
+  const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (res.status === 401) { logout(); throw new Error('Session expired'); }
+  return res.json();
+}
+async function apiPatch(path, body){
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body)
+  });
+  if (res.status === 401) { logout(); throw new Error('Session expired'); }
+  return res.json();
+}
+
+async function loadCurrentTab(){
+  const tab = TABS.find(t => t.key === currentTab);
+  document.getElementById('tabTitle').textContent = tab.label;
+  document.getElementById('tableWrap').innerHTML = '<div class="loading">Loading…</div>';
+  try{
+    const data = await apiGet(tab.endpoint);
+    const items = data.data || [];
+    document.getElementById(`count-${tab.key}`).textContent = items.length;
+    renderTable(tab, items);
+  }catch(err){
+    document.getElementById('tableWrap').innerHTML = `<div class="empty-state">Couldn't load data — ${err.message}</div>`;
+  }
+}
+
+function renderTable(tab, items){
+  if(!items.length){
+    document.getElementById('tableWrap').innerHTML = `<div class="empty-state">No ${tab.label.toLowerCase()} yet.</div>`;
+    return;
+  }
+  const headCols = tab.columns.map(c => `<th>${c[1]}</th>`).join('');
+  const rows = items.map(item => {
+    const cells = tab.columns.map(([field]) => `<td>${escapeHtml(item[field] ?? '—')}</td>`).join('');
+    const statusOptions = tab.statuses.map(s => `<option value="${s}" ${item.status===s?'selected':''}>${s.replace('_',' ')}</option>`).join('');
+    return `
+      <tr>
+        <td>#${item.id}</td>
+        ${cells}
+        <td>${formatDate(item.created_at)}</td>
+        <td>
+          <span class="badge-pill pill-${item.status}">${item.status.replace('_',' ')}</span>
+          <br><br>
+          <select class="status-select" onchange="updateStatus('${tab.key}', ${item.id}, this.value)">${statusOptions}</select>
+        </td>
+      </tr>`;
+  }).join('');
+
+  document.getElementById('tableWrap').innerHTML = `
+    <table>
+      <thead><tr><th>ID</th>${headCols}<th>Received</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+async function updateStatus(tabKey, id, status){
+  const tab = TABS.find(t => t.key === tabKey);
+  await apiPatch(`${tab.endpoint}/${id}/status`, { status });
+  loadCurrentTab();
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function formatDate(d){
+  if(!d) return '—';
+  return new Date(d).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+/* ---------- INIT ---------- */
+if (token) { showDashboard(); }
+</script>
+</body>
+</html>
