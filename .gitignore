@@ -1,7 +1,15 @@
-﻿node_modules/
+node_modules/
 .env
 .env.*
 !.env.example
+
+# SQLite database + backups hold patient data — never commit
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite.bak-*
+
 dist/
 build/
 coverage/

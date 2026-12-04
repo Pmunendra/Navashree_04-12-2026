@@ -1,45 +1,26 @@
 /**
- * Run this once after setting up your .env file:
- *    npm run seed:admin
+ * Manual admin (re)seed:   npm run seed:admin
  *
- * It creates (or updates the password of) the admin login used for the
- * admin panel at http://localhost:5000/admin, based on the ADMIN_* values
- * in your .env file.
+ * Reads ADMIN_NAME / ADMIN_USERNAME / ADMIN_EMAIL / ADMIN_PASSWORD from your
+ * environment (.env locally). Creates the admin if missing; if it already exists,
+ * this command RESETS its password to ADMIN_PASSWORD (it is an explicit action).
+ * Existing patient/appointment data is never touched.
  */
 require('dotenv').config();
-const bcrypt = require('bcryptjs');
-const { sequelize, Admin } = require('../models');
+const { sequelize, syncDatabase } = require('../models');
+const { ensureAdmin } = require('../services/adminBootstrap');
 
 (async () => {
   try {
-    await sequelize.authenticate();
-    await sequelize.sync({ alter: true });
+    await syncDatabase();
+    const result = await ensureAdmin({ forceReset: true });
 
-    const { ADMIN_NAME, ADMIN_USERNAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
-
-    if (!ADMIN_USERNAME || !ADMIN_PASSWORD || !ADMIN_EMAIL) {
-      console.error('❌ Please set ADMIN_NAME, ADMIN_USERNAME, ADMIN_EMAIL and ADMIN_PASSWORD in your .env file first.');
+    if (result.status === 'no-admin-no-credentials') {
+      console.error('❌ Set ADMIN_USERNAME, ADMIN_EMAIL and ADMIN_PASSWORD (and optionally ADMIN_NAME) in your .env first.');
       process.exit(1);
     }
-
-    const password_hash = await bcrypt.hash(ADMIN_PASSWORD, 10);
-
-    const [admin, created] = await Admin.findOrCreate({
-      where: { username: ADMIN_USERNAME },
-      defaults: { name: ADMIN_NAME || 'Admin', email: ADMIN_EMAIL, password_hash }
-    });
-
-    if (!created) {
-      admin.name = ADMIN_NAME || admin.name;
-      admin.email = ADMIN_EMAIL;
-      admin.password_hash = password_hash;
-      await admin.save();
-      console.log(`✅ Admin "${ADMIN_USERNAME}" already existed — password/details updated.`);
-    } else {
-      console.log(`✅ Admin "${ADMIN_USERNAME}" created successfully.`);
-    }
-
-    console.log(`\nYou can now log in at /admin with:\n  Username: ${ADMIN_USERNAME}\n  Password: (the one in your .env file)\n`);
+    console.log(`\n✅ Done (${result.status}). Log in at /admin with username "${process.env.ADMIN_USERNAME}" and the ADMIN_PASSWORD from your environment.\n`);
+    await sequelize.close();
     process.exit(0);
   } catch (err) {
     console.error('❌ Failed to seed admin:', err.message);

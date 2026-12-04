@@ -1,11 +1,12 @@
 require('dotenv').config();
+require('./config/env').validateEnv(); // fail fast on missing/placeholder JWT_SECRET etc.
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const bcrypt = require('bcrypt');
 
 // const { syncDatabase } = require('./models');
-const { syncDatabase, Admin } = require('./models');
+const { syncDatabase } = require('./models');
+const { ensureAdmin } = require('./services/adminBootstrap');
 const { isConfigured: emailConfigured } = require('./services/emailService');
 const { isConfigured: whatsappConfigured } = require('./services/whatsappService');
 
@@ -78,21 +79,12 @@ const PORT = process.env.PORT || 5000;
   try {
     await syncDatabase();
 
-    const existingAdmin = await Admin.findOne({
-      where: { username: 'admin' }
-    });
-
-    if (!existingAdmin) {
-      const hash = await bcrypt.hash('admin123', 10);
-
-      await Admin.create({
-        name: 'Administrator',
-        username: 'admin',
-        email: 'admin@navashree.com',
-        password_hash: hash
-      });
-
-      console.log('✅ Default admin created.');
+    // Idempotent: creates the admin from ADMIN_* env vars only if it does not exist yet.
+    const seeded = await ensureAdmin();
+    if (seeded.status === 'no-admin-no-credentials') {
+      console.error('❌ No admin account exists and ADMIN_USERNAME / ADMIN_EMAIL / ADMIN_PASSWORD are not set. ' +
+        'Set them (see .env.example) and restart.');
+      process.exit(1);
     }
 
     // app.listen(PORT, () => {
