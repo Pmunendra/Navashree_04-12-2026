@@ -53,13 +53,28 @@ require('dotenv').config();
 
 let client = null;
 
+// function isConfigured() {
+//   return !!(
+//     process.env.TWILIO_ACCOUNT_SID &&
+//     process.env.TWILIO_AUTH_TOKEN &&
+//     process.env.TWILIO_WHATSAPP_FROM
+//   );
+// }
+
 function isConfigured() {
+  const sid = process.env.TWILIO_ACCOUNT_SID?.trim();
+  const token = process.env.TWILIO_AUTH_TOKEN?.trim();
+  const from = process.env.TWILIO_WHATSAPP_FROM?.trim();
+
   return !!(
-    process.env.TWILIO_ACCOUNT_SID &&
-    process.env.TWILIO_AUTH_TOKEN &&
-    process.env.TWILIO_WHATSAPP_FROM
+    sid &&
+    sid.startsWith("AC") &&
+    token &&
+    from &&
+    from.startsWith("whatsapp:")
   );
 }
+
 
 function getClient() {
   if (client) return client;
